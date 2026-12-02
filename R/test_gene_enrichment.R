@@ -66,22 +66,24 @@
 #'
 #'
 #' @examples
-#' ## Load airway dataset for examples
-#'
-#'   data('airway', package = 'airway')
-#'   # Ensure a 'condition' column exists for examples expecting it
-#'
-#'     SummarizedExperiment::colData(airway)$condition <- SummarizedExperiment::colData(airway)$dex
-#'
-#'
+#' \dontrun{
 #' library(tidySummarizedExperiment)
-#'
 #' library("EGSEA")
 #'
-#' \dontrun{
-#' df_entrez <- airway |>
-#'   mutate(entrez = .feature) |>
-#'   aggregate_duplicates(.transcript = entrez )
+#' data("airway", package = "airway")
+#' SummarizedExperiment::colData(airway)$condition <- SummarizedExperiment::colData(airway)$dex
+#'
+#' # EGSEA expects Entrez IDs, while the airway row names are Ensembl IDs.
+#' SummarizedExperiment::rowData(airway)$entrez <- unname(AnnotationDbi::mapIds(
+#'   org.Hs.eg.db::org.Hs.eg.db,
+#'   keys = rownames(airway),
+#'   keytype = "ENSEMBL",
+#'   column = "ENTREZID",
+#'   multiVals = "first"
+#' ))
+#'
+#' mapped_airway <- airway[!is.na(SummarizedExperiment::rowData(airway)$entrez), ]
+#' df_entrez <- aggregate_duplicates(mapped_airway, .transcript = entrez)
 #'
 #' 	test_gene_enrichment(
 #'			df_entrez,
