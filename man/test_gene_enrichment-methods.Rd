@@ -123,6 +123,7 @@ dge |>
 }
 \examples{
 \dontrun{
+library(tidybulk)
 library(tidySummarizedExperiment)
 library("EGSEA")
 
@@ -139,13 +140,12 @@ SummarizedExperiment::rowData(airway)$entrez <- unname(AnnotationDbi::mapIds(
 ))
 
 mapped_airway <- airway[!is.na(SummarizedExperiment::rowData(airway)$entrez), ]
-df_entrez <- aggregate_duplicates(mapped_airway, .transcript = entrez)
+df_entrez <- aggregate_duplicates(mapped_airway, feature = "entrez")
 
 	test_gene_enrichment(
 		df_entrez,
 		~ condition,
 		.entrez = entrez,
-		.abundance = count,
 		methods = c("roast" , "safe", "gage"  ,  "padog" , "globaltest", "ora" ),
 		gene_sets = c("h", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "kegg_disease", "kegg_metabolism", "kegg_signaling"),
 		species="human",

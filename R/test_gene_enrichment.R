@@ -67,6 +67,7 @@
 #'
 #' @examples
 #' \dontrun{
+#' library(tidybulk)
 #' library(tidySummarizedExperiment)
 #' library("EGSEA")
 #'
@@ -83,13 +84,12 @@
 #' ))
 #'
 #' mapped_airway <- airway[!is.na(SummarizedExperiment::rowData(airway)$entrez), ]
-#' df_entrez <- aggregate_duplicates(mapped_airway, .transcript = entrez)
+#' df_entrez <- aggregate_duplicates(mapped_airway, feature = "entrez")
 #'
 #' 	test_gene_enrichment(
 #'			df_entrez,
 #'			~ condition,
 #'			.entrez = entrez,
-#'			.abundance = count,
 #'			methods = c("roast" , "safe", "gage"  ,  "padog" , "globaltest", "ora" ),
 #'			gene_sets = c("h", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "kegg_disease", "kegg_metabolism", "kegg_signaling"),
 #'			species="human",
@@ -192,7 +192,7 @@ standardGeneric("test_gene_enrichment"))
   
   # Check if duplicated entrez
   if(rowData(.data)[,quo_name(.entrez)] |> duplicated() |> any())
-    stop("tidybulk says: There are duplicated .entrez IDs. Please use aggregate_duplicates(.transcript = entrez).")
+    stop("tidybulk says: There are duplicated .entrez IDs. Call aggregate_duplicates() with feature set to the .entrez column name.")
   
   # For use within when
   .my_data = .data
