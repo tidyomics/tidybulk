@@ -191,8 +191,9 @@ setGeneric("scale_abundance", function(.data,
     effective_library_size[reference] |>
     divide_by(effective_library_size)
   
-  if ("multiplier" %in% colnames(colData(.data)) || value_scaled %in% assayNames(.data)) {
-    warning("Existing scaling results will be replaced.", call. = FALSE)
+  scaling_columns <- c("TMM", "multiplier", "effective_library_size")
+  if (any(scaling_columns %in% colnames(colData(.data))) || value_scaled %in% assayNames(.data)) {
+    warning("tidybulk says: Existing scaling results will be replaced.", call. = FALSE)
   }
 
   # Add to sample info
@@ -203,8 +204,12 @@ setGeneric("scale_abundance", function(.data,
   my_counts_scaled <- assay(.data, my_assay) %*% diag(multiplier)
   colnames(my_counts_scaled) <- colnames(assay(.data, my_assay))
 
-  # Replace the assay if this data has already been scaled.
-  assay(.data, value_scaled, withDimnames = FALSE) <- my_counts_scaled
+  # Keep the first slot for this assay and remove any past duplicates.
+  updated_assays <- assays(.data, withDimnames = FALSE)
+  duplicate_scaled <- duplicated(names(updated_assays)) & names(updated_assays) == value_scaled
+  updated_assays <- updated_assays[!duplicate_scaled]
+  updated_assays[[value_scaled]] <- my_counts_scaled
+  assays(.data, withDimnames = FALSE) <- updated_assays
   
   .data |>
     
