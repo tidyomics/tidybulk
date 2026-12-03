@@ -8,10 +8,28 @@ library(dplyr)
 library(SummarizedExperiment)
 
 # Test describe_transcript function
-test_that("describe_transcript works correctly", {
-  res <- airway_mini |> describe_transcript()
-  
-  expect_no_error(res)
+test_that("describe_transcript annotates airway Ensembl gene IDs", {
+  skip_if_not_installed("org.Hs.eg.db")
+  skip_if_not_installed("org.Mm.eg.db")
+  res <- describe_transcript(airway_mini)
+
+  expect_true(any(!is.na(rowData(res)$description)))
+})
+
+test_that("describe_transcript lookup handles mixed identifiers and missing keys", {
+  skip_if_not_installed("org.Hs.eg.db")
+  db <- org.Hs.eg.db::org.Hs.eg.db
+  description <- suppressMessages(AnnotationDbi::mapIds(
+    db, keys = "TP53", column = "GENENAME", keytype = "SYMBOL",
+    multiVals = "first"
+  ))
+  expect_false(is.na(description[[1L]]))
+  expected <- setNames(rep(unname(description), 2L), c("TP53", "ENSG00000141510.16"))
+  observed <- .map_transcript_descriptions(
+    db,
+    c("TP53", NA_character_, "ENSG00000141510.16", "", "ENSG00000000000")
+  )
+  expect_identical(observed, expected)
 })
 
 test_that("describe_transcript with custom parameters works correctly", {

@@ -108,6 +108,7 @@ setGeneric("describe_transcript", function(.data )
 }
 
 .map_transcript_descriptions <- function(db, transcripts) {
+  transcripts <- transcripts[!is.na(transcripts) & nzchar(transcripts)]
   is_ensembl <- grepl("^ENS[A-Z]*G[0-9]+(\\.[0-9]+)?$", transcripts)
 
   lookup <- function(ids, keys, keytype) {
