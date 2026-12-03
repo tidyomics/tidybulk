@@ -1,4 +1,4 @@
-#' Get DESCRIPTION from gene SYMBOL for Human and Mouse
+#' Get gene descriptions for human and mouse symbols or Ensembl gene IDs
 #'
 #' @param .data A tt or tbl object.
 #'
@@ -75,27 +75,17 @@ setGeneric("describe_transcript", function(.data )
   
   description_df =
     # Human
-    tryCatch(suppressMessages(AnnotationDbi::mapIds(
-      org.Hs.eg.db::org.Hs.eg.db,
-      keys = my_transcripts,  
-      column = "GENENAME",
-      keytype = "SYMBOL",
-      multiVals = "first"
-        ))  |>
-    (\(.) .[!is.na(.)])(), error = function(x){}) |>
-    
-    # Mouse
+    tryCatch(
+      .map_transcript_descriptions(org.Hs.eg.db::org.Hs.eg.db, my_transcripts),
+      error = function(x) NULL
+    ) |>
     c(
-      tryCatch(suppressMessages(AnnotationDbi::mapIds(
-        org.Mm.eg.db::org.Mm.eg.db,
-        keys = my_transcripts,  
-        column = "GENENAME",
-        keytype = "SYMBOL",
-        multiVals = "first"
-          )) |> (\(.) .[!is.na(.)])(), error = function(x){})
-    
-  ) |>
-  
+      tryCatch(
+        .map_transcript_descriptions(org.Mm.eg.db::org.Mm.eg.db, my_transcripts),
+        error = function(x) NULL
+      )
+    ) |>
+
   # Parse
   unlist() |>
   #unique() |>
@@ -115,6 +105,37 @@ setGeneric("describe_transcript", function(.data )
   rowData(.data)$description <- description_matched
   
   .data
+}
+
+.map_transcript_descriptions <- function(db, transcripts) {
+  is_ensembl <- grepl("^ENS[A-Z]*G[0-9]+(\\.[0-9]+)?$", transcripts)
+
+  lookup <- function(ids, keys, keytype) {
+    if (!length(keys)) {
+      return(NULL)
+    }
+
+    descriptions <- tryCatch(
+      suppressMessages(AnnotationDbi::mapIds(
+        db, keys = unique(keys), column = "GENENAME", keytype = keytype,
+        multiVals = "first"
+      )),
+      error = function(x) NULL
+    )
+    if (is.null(descriptions)) {
+      return(NULL)
+    }
+
+    setNames(unname(descriptions[keys]), ids)
+  }
+
+  ensembl_ids <- transcripts[is_ensembl]
+  symbols <- transcripts[!is_ensembl]
+  descriptions <- c(
+    lookup(symbols, symbols, "SYMBOL"),
+    lookup(ensembl_ids, sub("\\.[0-9]+$", "", ensembl_ids), "ENSEMBL")
+  )
+  descriptions[!is.na(descriptions)]
 }
 
 #' describe_transcript
