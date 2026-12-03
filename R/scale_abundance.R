@@ -191,23 +191,20 @@ setGeneric("scale_abundance", function(.data,
     effective_library_size[reference] |>
     divide_by(effective_library_size)
   
+  if ("multiplier" %in% colnames(colData(.data)) || value_scaled %in% assayNames(.data)) {
+    warning("Existing scaling results will be replaced.", call. = FALSE)
+  }
+
   # Add to sample info
   colData(.data)$TMM = nf
   colData(.data)$multiplier = multiplier
   colData(.data)$effective_library_size = effective_library_size
   
-  my_counts_scaled =
-    list(
-      assay(.data, my_assay) %*%
-        diag(multiplier)
-      
-    ) |>
-    setNames(value_scaled)
-  colnames(my_counts_scaled[[1]]) = assay(.data, my_assay)  |> colnames()
-  
-  
-  # Add the assay
-  assays(.data, withDimnames=FALSE) =  assays(.data) |> c(my_counts_scaled)
+  my_counts_scaled <- assay(.data, my_assay) %*% diag(multiplier)
+  colnames(my_counts_scaled) <- colnames(assay(.data, my_assay))
+
+  # Replace the assay if this data has already been scaled.
+  assay(.data, value_scaled, withDimnames = FALSE) <- my_counts_scaled
   
   .data |>
     
