@@ -28,6 +28,22 @@ test_that("scale_abundance works correctly", {
   expect_equal(products, rep(products[1], length(products)))
 })
 
+test_that("scale_abundance replaces existing scaling results", {
+  input <- identify_abundant(airway_mini)
+  reference <- colnames(input)[1L]
+  scaled <- scale_abundance(input, reference_sample = reference)
+  expected <- assay(scaled, "counts_scaled")
+  assays(scaled)[["counts_scaled"]] <- expected + 1
+  assays(scaled) <- c(assays(scaled), list(counts_scaled = expected + 2))
+
+  expect_warning(
+    updated <- scale_abundance(scaled, reference_sample = reference),
+    "Existing scaling results will be replaced"
+  )
+  expect_identical(assayNames(updated), c("counts", "counts_scaled"))
+  expect_equal(assay(updated, "counts_scaled"), expected)
+})
+
 test_that("scale_abundance with subset works correctly", {
   res <- airway_mini |> identify_abundant() |> scale_abundance(
     .subset_for_scaling = .abundant & grepl("^ENSG", .feature)
