@@ -15,6 +15,7 @@ identify_abundant_per_category(
   minimum_counts = 10,
   minimum_proportion = 0.7,
   minimum_count_per_million = NULL,
+  library_size = NULL,
   minimum_category = 1,
   force = FALSE,
   coerce_design = FALSE,
@@ -29,6 +30,7 @@ identify_abundant_per_category(
   minimum_counts = 10,
   minimum_proportion = 0.7,
   minimum_count_per_million = NULL,
+  library_size = NULL,
   minimum_category = 1,
   force = FALSE,
   coerce_design = FALSE,
@@ -43,6 +45,7 @@ identify_abundant_per_category(
   minimum_counts = 10,
   minimum_proportion = 0.7,
   minimum_count_per_million = NULL,
+  library_size = NULL,
   minimum_category = 1,
   force = FALSE,
   coerce_design = FALSE,
@@ -63,6 +66,8 @@ identify_abundant_per_category(
 \item{minimum_proportion}{The minimum proportion of samples in which a feature must be abundant}
 
 \item{minimum_count_per_million}{Minimum CPM cutoff to use for filtering. If provided, this will override the minimum_counts parameter. Default is NULL.}
+
+\item{library_size}{Name of a `colData` column holding the library size of each sample, used to compute CPM when `minimum_count_per_million` is given (for example `effective_library_size` from `scale_abundance()`). Defaults to NULL, the column sums of the abundance with missing values ignored.}
 
 \item{minimum_category}{The minimum number of categories/experimental groups that have sufficient abundance samples.}
 
@@ -87,6 +92,10 @@ This function adds a logical column `.abundant` to indicate which features pass 
 This function provides an alternative filtering solution for edgeR's filterByExpr() function to identify consistently expressed features.
 A feature is considered abundant if it has CPM > minimum_counts in at least minimum_proportion 
 of samples in at least minimum_category experimental groups (defined by design/formula_design).
+
+Missing abundance values (NA, for example a feature not measured in some samples) are allowed: the
+proportion in each group is taken over the samples where the feature is measured, and a group where
+it is measured in no sample does not count towards minimum_category.
 }
 \examples{
 ## Load airway dataset for examples

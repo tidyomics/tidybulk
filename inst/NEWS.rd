@@ -1,6 +1,12 @@
 \name{NEWS}
 \title{News for Package \pkg{tidybulk}}
 
+\section{Changes in version 2.3.8}{
+\itemize{
+    \item \code{identify_abundant_per_category()} and \code{keep_abundant_per_category()} accept missing abundance values (NA, for example features not measured in every sample). The proportion in each category is taken over the samples where the feature is measured, and a category where it is measured in no sample does not count towards \code{minimum_category}. Previously a single NA made \code{.abundant} NA, and the CPM filter stopped with an error.
+    \item Both functions gain \code{library_size}, the name of a \code{colData} column used as library size for the CPM filter (for example \code{effective_library_size} from \code{scale_abundance()}). The default, column sums ignoring NA, gives the same result as before on data without NA.
+}}
+
 \section{Changes in version 2.3.7}{
 \itemize{
     \item Fix \code{scale_abundance()} so that when \code{abundance} names a non-default assay, the scaled values are computed from that assay rather than from the first assay in the object.

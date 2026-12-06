@@ -15,6 +15,7 @@ keep_abundant_per_category(
   minimum_counts = 10,
   minimum_proportion = 0.7,
   minimum_count_per_million = NULL,
+  library_size = NULL,
   minimum_category = 1,
   force = FALSE,
   coerce_design = FALSE,
@@ -29,6 +30,7 @@ keep_abundant_per_category(
   minimum_counts = 10,
   minimum_proportion = 0.7,
   minimum_count_per_million = NULL,
+  library_size = NULL,
   minimum_category = 1,
   force = FALSE,
   coerce_design = FALSE,
@@ -43,6 +45,7 @@ keep_abundant_per_category(
   minimum_counts = 10,
   minimum_proportion = 0.7,
   minimum_count_per_million = NULL,
+  library_size = NULL,
   minimum_category = 1,
   force = FALSE,
   coerce_design = FALSE,
@@ -63,6 +66,8 @@ keep_abundant_per_category(
 \item{minimum_proportion}{The minimum proportion of samples in which a feature must be abundant}
 
 \item{minimum_count_per_million}{...}
+
+\item{library_size}{Name of a `colData` column holding the library size of each sample, used to compute CPM when `minimum_count_per_million` is given (for example `effective_library_size` from `scale_abundance()`). Defaults to NULL, the column sums of the abundance with missing values ignored.}
 
 \item{minimum_category}{The minimum number of categories/experimental groups that have sufficient abundance samples.}
 
