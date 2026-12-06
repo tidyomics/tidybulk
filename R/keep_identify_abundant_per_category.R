@@ -14,6 +14,7 @@
 #' @param minimum_counts The minimum count threshold for a feature to be considered abundant
 #' @param minimum_proportion The minimum proportion of samples in which a feature must be abundant
 #' @param minimum_count_per_million ...
+#' @param library_size Name of a `colData` column holding the library size of each sample, used to compute CPM when `minimum_count_per_million` is given (for example `effective_library_size` from `scale_abundance()`). Defaults to NULL, the column sums of the abundance with missing values ignored.
 #' @param minimum_category The minimum number of categories/experimental groups that have sufficient abundance samples.
 #' @param force Should existing .abundant column be replaced; defaults to FALSE.
 #' @param coerce_design Should non-categorical design matrix be coerced; defaults to FALSE.
@@ -23,6 +24,10 @@
 #' This function provides an alternative filtering solution for edgeR's filterByExpr() function to identify consistently expressed features.
 #' A feature is considered abundant if it has CPM > minimum_counts in at least minimum_proportion 
 #' of samples in at least minimum_category experimental groups (defined by design/formula_design).
+#'
+#' Missing abundance values (NA, for example a feature not measured in some samples) are allowed: the
+#' proportion in each group is taken over the samples where the feature is measured, and a group where
+#' it is measured in no sample does not count towards minimum_category.
 #'
 #' @return 
 #' Returns the input object with an additional logical column `.abundant` indicating which 
@@ -73,6 +78,7 @@ setGeneric("identify_abundant_per_category",
                     minimum_counts = 10,
                     minimum_proportion = 0.7,
                     minimum_count_per_million = NULL,
+                    library_size = NULL,
                     minimum_category = 1,
                     force = FALSE,
                     coerce_design = FALSE,
@@ -88,6 +94,7 @@ setGeneric("identify_abundant_per_category",
     minimum_counts = 10,
     minimum_proportion = 0.7,
     minimum_count_per_million = NULL,
+    library_size = NULL,
     minimum_category=1,
     force=FALSE,
     coerce_design = FALSE,
@@ -152,23 +159,41 @@ setGeneric("identify_abundant_per_category",
   
   # Get logical vector of abundant features (TRUE = keep/abundant)
   # Check if abundant in a sample 
+  # Missing values (NA) are allowed: a feature not measured in a sample is left out of that
+  # sample's category for this feature only
+  counts = as.matrix(assays(.data)[[abundance]])
   if(is.null(minimum_count_per_million)){
-    count_is_abundant = assays(.data)[[abundance]] >= minimum_counts
+    count_is_abundant = counts >= minimum_counts
   }else{
-    CPM = edgeR::cpm(assays(.data)[[abundance]],lib.size=colSums(assays(.data)[[abundance]]))
+    if(is.null(library_size)){
+      lib_size = colSums(counts, na.rm = TRUE)
+    }else{
+      if(!library_size %in% colnames(colData(.data)))
+        stop(sprintf("tidybulk says: the library_size column %s is not in colData.", library_size))
+      lib_size = colData(.data)[[library_size]]
+      if(!is.numeric(lib_size) || any(is.na(lib_size)) || any(lib_size <= 0))
+        stop("tidybulk says: library_size must be a numeric colData column with positive values and no NA.")
+    }
+    # Same as edgeR::cpm(counts, lib.size = lib_size), which does not accept NA
+    CPM = t(t(counts) / lib_size) * 1e6
     count_is_abundant = CPM  >= minimum_count_per_million
   }
 
-  # calculate the proportion of abundant samples across categories for each feature
+  # calculate the proportion of abundant samples across categories for each feature,
+  # over the samples where the feature is measured (NA when measured in none)
+  category = apply(design,1,paste0,collapse="_")
   prop_abundant_per_category = apply(count_is_abundant,1,function(x){
-    unname(sapply(split(x,apply(design,1,paste0,collapse="_")),function(xx){
-      sum(xx)/length(xx)
+    unname(sapply(split(x,category),function(xx){
+      measured = !is.na(xx)
+      if(!any(measured)) return(NA_real_)
+      sum(xx[measured])/sum(measured)
     }))
   },simplify = FALSE)
   
-  # determine if to keep feature based on the proportions
+  # determine if to keep feature based on the proportions; categories where the feature is not
+  # measured do not count
   if_keep_feature = sapply(prop_abundant_per_category,function(this_prop){
-    sum(this_prop >= minimum_proportion) >= minimum_category
+    sum(this_prop >= minimum_proportion, na.rm = TRUE) >= minimum_category
   })
   
   # add/replace .abundant column
@@ -220,6 +245,7 @@ setMethod("identify_abundant_per_category",
 #' @param minimum_counts The minimum count threshold for a feature to be considered abundant
 #' @param minimum_proportion The minimum proportion of samples in which a feature must be abundant
 #' @param minimum_count_per_million ...
+#' @param library_size Name of a `colData` column holding the library size of each sample, used to compute CPM when `minimum_count_per_million` is given (for example `effective_library_size` from `scale_abundance()`). Defaults to NULL, the column sums of the abundance with missing values ignored.
 #' @param minimum_category The minimum number of categories/experimental groups that have sufficient abundance samples.
 #' @param force Should existing .abundant column be replaced; defaults to FALSE.
 #' @param coerce_design Should non-categorical design matrix be coerced; defaults to FALSE.
@@ -281,6 +307,7 @@ setGeneric("keep_abundant_per_category",
                     minimum_counts = 10,
                     minimum_proportion = 0.7,
                     minimum_count_per_million = NULL,
+                    library_size = NULL,
                     minimum_category = 1,
                     force = FALSE,
                     coerce_design = FALSE,
@@ -295,6 +322,7 @@ setGeneric("keep_abundant_per_category",
                              minimum_counts = 10,
                              minimum_proportion = 0.7,
                              minimum_count_per_million = NULL,
+                             library_size = NULL,
                              minimum_category = 1,
                              force = FALSE,
                              coerce_design = FALSE,
@@ -338,6 +366,7 @@ setGeneric("keep_abundant_per_category",
       minimum_counts = minimum_counts,
       minimum_proportion = minimum_proportion,
       minimum_count_per_million = minimum_count_per_million,
+      library_size = library_size,
       minimum_category = minimum_category,
       force=force,
       coerce_design=coerce_design,
