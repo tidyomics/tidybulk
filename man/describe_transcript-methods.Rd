@@ -6,7 +6,7 @@
 \alias{.describe_transcript_SE}
 \alias{describe_transcript,SummarizedExperiment-method}
 \alias{describe_transcript,RangedSummarizedExperiment-method}
-\title{Get DESCRIPTION from gene SYMBOL for Human and Mouse}
+\title{Get gene descriptions for human and mouse symbols or Ensembl gene IDs}
 \usage{
 describe_transcript(.data)
 
@@ -29,7 +29,7 @@ A consistent object (to the input) including additional columns for transcript s
 A consistent object (to the input) including additional columns for transcript symbol
 }
 \description{
-Get DESCRIPTION from gene SYMBOL for Human and Mouse
+Get gene descriptions for human and mouse symbols or Ensembl gene IDs
 
 describe_transcript
 
