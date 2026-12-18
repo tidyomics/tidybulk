@@ -87,11 +87,12 @@ get_count_datasets <- function(se) {
         tibble::as_tibble(rownames = f_(se)$name, .name_repair = "minimal") |>
 
         # If the matrix does not have sample names, fix column names
-        when(colnames(.x) |> is.null() ~ setNames(., c(
-          f_(se)$name,  seq_len(ncol(.x))
-        )),
-        ~ (.)
-        ) |>
+        (\(.tbl) {
+          if (is.null(colnames(.x)))
+            setNames(.tbl, c(f_(se)$name, seq_len(ncol(.x))))
+          else
+            .tbl
+        })() |>
 
         gather(!!s_(se)$symbol, !!.y,-!!f_(se)$symbol)
 

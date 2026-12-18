@@ -859,7 +859,6 @@ setMethod(
 #' @import tibble
 #' @importFrom magrittr set_colnames
 #' @importFrom stats model.matrix
-#' @importFrom purrr when
 #' @importFrom magrittr extract2
 #' @importFrom stringr str_detect str_replace
 #'
@@ -1120,7 +1119,6 @@ get_differential_transcript_abundance_bulk_SE <- function(
 #' @import tibble
 #' @importFrom magrittr set_colnames
 #' @importFrom stats model.matrix
-#' @importFrom purrr when
 #'
 #'
 #' @param .data A tibble
@@ -1249,7 +1247,7 @@ get_differential_transcript_abundance_bulk_voom_SE <- function(
       # Contrasts
       limma::contrasts.fit(
         contrasts = my_contrasts,
-        coefficients = when(my_contrasts, is.null(.) ~ 2)
+        coefficients = if (is.null(my_contrasts)) 2 else NULL
       ) |>
       limma::eBayes(trend = limma_trend)
 
@@ -1329,7 +1327,6 @@ get_differential_transcript_abundance_bulk_voom_SE <- function(
 #' @import tibble
 #' @importFrom magrittr set_colnames
 #' @importFrom stats model.matrix
-#' @importFrom purrr when
 #'
 #'
 #' @param .data A tibble
@@ -1507,7 +1504,6 @@ get_differential_transcript_abundance_glmmSeq_SE <- function(
 #' @import tibble
 #' @importFrom magrittr set_colnames
 #' @importFrom stats model.matrix
-#' @importFrom purrr when
 #'
 #'
 #' @param .data A tibble
