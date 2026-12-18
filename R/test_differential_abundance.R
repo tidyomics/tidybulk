@@ -1242,12 +1242,19 @@ get_differential_transcript_abundance_bulk_voom_SE <- function(
   # Return
 
   if (my_contrasts |> is.null() | omit_contrast_in_colnames) {
+
+    # Without contrasts, test the second coefficient (the first factor of interest)
+    contrast_coefficients <- NULL
+    if (is.null(my_contrasts)) {
+      contrast_coefficients <- 2
+    }
+
     result <- result |>
 
       # Contrasts
       limma::contrasts.fit(
         contrasts = my_contrasts,
-        coefficients = if (is.null(my_contrasts)) 2 else NULL
+        coefficients = contrast_coefficients
       ) |>
       limma::eBayes(trend = limma_trend)
 

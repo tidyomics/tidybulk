@@ -83,17 +83,16 @@ get_count_datasets <- function(se) {
         .x = as.matrix(.x)
       }
 
-      .x |>
-        tibble::as_tibble(rownames = f_(se)$name, .name_repair = "minimal") |>
+      abundance_tbl <- .x |>
+        tibble::as_tibble(rownames = f_(se)$name, .name_repair = "minimal")
 
-        # If the matrix does not have sample names, fix column names
-        (\(.tbl) {
-          if (is.null(colnames(.x)))
-            setNames(.tbl, c(f_(se)$name, seq_len(ncol(.x))))
-          else
-            .tbl
-        })() |>
+      # If the matrix does not have sample names, fix column names
+      if (is.null(colnames(.x))) {
+        abundance_tbl <- abundance_tbl |>
+          setNames(c(f_(se)$name, seq_len(ncol(.x))))
+      }
 
+      abundance_tbl |>
         gather(!!s_(se)$symbol, !!.y,-!!f_(se)$symbol)
 
     }) 
