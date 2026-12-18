@@ -82,7 +82,7 @@ setGeneric("scale_abundance", function(.data,
 #' @importFrom stringr str_c
 #' @importFrom dplyr mutate select pull arrange slice n_distinct across
 #' @importFrom tidyr nest unnest pivot_longer pivot_wider drop_na
-#' @importFrom purrr map when
+#' @importFrom purrr map
 #' @importFrom stringr str_subset str_remove str_replace str_replace_all
 #' @importFrom tibble as_tibble
 #' @importFrom SummarizedExperiment assay

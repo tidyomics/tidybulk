@@ -147,8 +147,7 @@ importFrom(purrr,
   map_chr,
   map_dfr,
   map_int,
-  reduce,
-  when
+  reduce
 )
 importFrom(rlang,
   "!!",
